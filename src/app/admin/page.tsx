@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Package, ShoppingCart, Users, Plus, Edit2, Trash2, X, Save, Camera, Upload, Tag, Lock, Eye, EyeOff, TrendingUp, Sparkles, Crown, Check, ArrowRight, ChevronRight, Clock3, BarChart3, Wallet, PackageCheck, Search, MapPin, Mail, Phone, AlertTriangle, Truck } from 'lucide-react';
+import { Package, ShoppingCart, Users, Plus, Edit2, Trash2, X, Save, Camera, Upload, Tag, Lock, Eye, EyeOff, TrendingUp, Sparkles, Crown, Check, ArrowRight, ChevronRight, Clock3, BarChart3, Wallet, PackageCheck, Search, MapPin, Mail, Phone, AlertTriangle, Truck, LayoutTemplate } from 'lucide-react';
 import { CldUploadWidget } from 'next-cloudinary';
 import { useProducts, Product } from '@/context/ProductContext';
 import StockControl from '@/components/admin/StockControl';
@@ -1098,6 +1098,7 @@ export default function AdminPanel() {
             { key: 'orders', label: 'Concierge (Orders)', icon: ShoppingCart },
             { key: 'analytics', label: 'Analytics', icon: BarChart3 },
             { key: 'shipping', label: 'Shipping', icon: Truck },
+            { key: 'home-sections', label: 'Home Sections', icon: LayoutTemplate },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -2780,13 +2781,10 @@ export default function AdminPanel() {
           </motion.div>
         )}
 
-        {/* --- SEASONAL BANNERS TAB (also hosts Home Sections control) --- */}
+        {/* --- SEASONAL BANNERS TAB --- */}
         {activeTab === 'seasonal-banners' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className="space-y-6">
             <AdminSeasonalBanners />
-            <div className="bg-[#121A2F]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6">
-              <AdminHomeSections />
-            </div>
           </motion.div>
         )}
 
@@ -3078,6 +3076,15 @@ export default function AdminPanel() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
             <div className="bg-[#121A2F]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 max-w-2xl">
               <AdminShippingSettings />
+            </div>
+          </motion.div>
+        )}
+
+        {/* --- HOME SECTIONS TAB --- */}
+        {activeTab === 'home-sections' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+            <div className="bg-[#121A2F]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 max-w-3xl">
+              <AdminHomeSections />
             </div>
           </motion.div>
         )}
