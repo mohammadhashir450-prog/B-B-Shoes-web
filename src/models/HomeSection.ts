@@ -2,7 +2,8 @@ import mongoose, { Document, Schema } from 'mongoose';
 
 export interface IHomeSection extends Document {
   sectionKey: string;
-  imageUrl: string;
+  imageUrl?: string;
+  images?: string[];
   updatedBy?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -18,8 +19,11 @@ const HomeSectionSchema = new Schema<IHomeSection>(
     },
     imageUrl: {
       type: String,
-      required: true,
       trim: true,
+    },
+    images: {
+      type: [String],
+      default: undefined,
     },
     updatedBy: {
       type: String,

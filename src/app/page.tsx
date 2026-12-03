@@ -5,6 +5,7 @@ import HeroDefault from '@/components/home/HeroDefault'
 import CuratedCollections from '@/components/home/CuratedCollections'
 import ValueMarquee from '@/components/home/ValueMarquee'
 import Spotlight from '@/components/home/Spotlight'
+import ShoeShowcase from '@/components/home/ShoeShowcase'
 
 const Products = dynamic(() => import('@/components/home/Products'), {
   loading: () => <div className="home-section-skeleton" aria-hidden />,
@@ -39,6 +40,7 @@ export default function HomePage() {
           <Products />
         </div>
         <Spotlight />
+        <ShoeShowcase />
         <div className="home-deferred-section">
           <ModelSlider />
         </div>

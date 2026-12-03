@@ -1,31 +1,38 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { HOME_SECTIONS, getDefaultHomeSectionImages } from '@/lib/homeSectionsRegistry';
+import {
+  HOME_SECTIONS,
+  getDefaultHomeSectionImages,
+  getDefaultHomeSectionImageLists,
+} from '@/lib/homeSectionsRegistry';
 
-export type HomeSectionImages = Record<string, string>;
+export type HomeSectionData = Record<string, string | string[]>;
 
-const DEFAULT: HomeSectionImages = getDefaultHomeSectionImages();
+const DEFAULT: HomeSectionData = {
+  ...getDefaultHomeSectionImages(),
+  ...getDefaultHomeSectionImageLists(),
+};
 
 // Module-level cache shared across all hook instances
-let cached: HomeSectionImages | null = null;
-let fetchPromise: Promise<HomeSectionImages> | null = null;
+let cached: HomeSectionData | null = null;
+let fetchPromise: Promise<HomeSectionData> | null = null;
 
-// Subscribers: called whenever the images update so all mounted instances re-render
-const subscribers = new Set<(images: HomeSectionImages) => void>();
+// Subscribers: called whenever the data updates so all mounted instances re-render
+const subscribers = new Set<(data: HomeSectionData) => void>();
 
-function broadcast(images: HomeSectionImages) {
-  cached = images;
-  subscribers.forEach((fn) => fn(images));
+function broadcast(data: HomeSectionData) {
+  cached = data;
+  subscribers.forEach((fn) => fn(data));
 }
 
-async function fetchImages(): Promise<HomeSectionImages> {
+async function fetchData(): Promise<HomeSectionData> {
   if (fetchPromise) return fetchPromise; // de-duplicate concurrent calls
   fetchPromise = (async () => {
     try {
       const res = await fetch('/api/home-sections', { cache: 'no-store' });
       const json = await res.json();
-      if (json.success && json.data) return { ...DEFAULT, ...json.data } as HomeSectionImages;
+      if (json.success && json.data) return { ...DEFAULT, ...json.data } as HomeSectionData;
     } catch {}
     return DEFAULT;
   })();
@@ -34,22 +41,21 @@ async function fetchImages(): Promise<HomeSectionImages> {
   return result;
 }
 
-/** Returns the admin-set image URL for a given homepage section key (falls back to its registry default). */
-export function useHomeSectionImage(sectionKey: string): string {
-  const [images, setImages] = useState<HomeSectionImages>(cached ?? DEFAULT);
+function useHomeSectionsData(): HomeSectionData {
+  const [data, setData] = useState<HomeSectionData>(cached ?? DEFAULT);
 
   useEffect(() => {
     let mounted = true;
 
-    const handleUpdate = (imgs: HomeSectionImages) => {
-      if (mounted) setImages(imgs);
+    const handleUpdate = (d: HomeSectionData) => {
+      if (mounted) setData(d);
     };
     subscribers.add(handleUpdate);
 
     if (cached) {
-      setImages(cached);
+      setData(cached);
     } else {
-      fetchImages().then((imgs) => broadcast(imgs));
+      fetchData().then((d) => broadcast(d));
     }
 
     return () => {
@@ -58,12 +64,28 @@ export function useHomeSectionImage(sectionKey: string): string {
     };
   }, []);
 
-  return images[sectionKey] || DEFAULT[sectionKey] || HOME_SECTIONS.find((s) => s.key === sectionKey)?.defaultImage || '';
+  return data;
 }
 
-/** Invalidate cached images (call after admin saves a new section image). */
+/** Returns the admin-set image URL for a single-image homepage section (falls back to its registry default). */
+export function useHomeSectionImage(sectionKey: string): string {
+  const data = useHomeSectionsData();
+  const value = data[sectionKey];
+  if (typeof value === 'string' && value) return value;
+  return HOME_SECTIONS.find((s) => s.key === sectionKey)?.defaultImage || '';
+}
+
+/** Returns the admin-set image list for a multi-image homepage section (falls back to its registry default). */
+export function useHomeSectionImages(sectionKey: string): string[] {
+  const data = useHomeSectionsData();
+  const value = data[sectionKey];
+  if (Array.isArray(value)) return value;
+  return HOME_SECTIONS.find((s) => s.key === sectionKey)?.defaultImages || [];
+}
+
+/** Invalidate cached data (call after admin saves a new section image/images). */
 export function invalidateHomeSectionsCache() {
   cached = null;
   fetchPromise = null;
-  fetchImages().then((imgs) => broadcast(imgs));
+  fetchData().then((d) => broadcast(d));
 }
