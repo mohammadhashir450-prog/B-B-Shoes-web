@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
-import HeroSection from '@/components/home/HeroSection'
+import HeroDefault from '@/components/home/HeroDefault'
 import CuratedCollections from '@/components/home/CuratedCollections'
 import ValueMarquee from '@/components/home/ValueMarquee'
 import Spotlight from '@/components/home/Spotlight'
@@ -30,7 +30,7 @@ export default function HomePage() {
     <>
       <Navbar />
       <main className="min-h-screen">
-        <HeroSection />
+        <HeroDefault />
         <ValueMarquee />
         <div className="home-deferred-section">
           <CuratedCollections />
