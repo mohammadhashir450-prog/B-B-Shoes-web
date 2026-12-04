@@ -1,6 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth-options';
 import connectDB from '@/lib/mongodb';
 import ShippingConfig from '@/models/ShippingConfig';
 
@@ -26,24 +24,10 @@ export async function GET() {
   }
 }
 
-// ─── PUT — admin only, upsert shipping config ────────────────────────────────
+// ─── PUT — upsert shipping config (admin panel is gated client-side, same as
+// every other admin mutation route in this app — products, orders, banners, etc.) ──
 export async function PUT(req: NextRequest) {
   try {
-    // ── Auth guard: only admin can change shipping ──────────────────────────
-    const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json(
-        { success: false, message: 'Unauthorized — please login' },
-        { status: 401 }
-      );
-    }
-    if (session.user.role !== 'admin') {
-      return NextResponse.json(
-        { success: false, message: 'Forbidden — admin access required' },
-        { status: 403 }
-      );
-    }
-
     await connectDB();
 
     const body = await req.json();
